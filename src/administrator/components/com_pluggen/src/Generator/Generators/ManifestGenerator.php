@@ -12,6 +12,8 @@ namespace Yepr\Component\Pluggen\Administrator\Generator\Generators;
 use Yepr\Gen\Core\GeneratorInterface;
 use Yepr\Gen\Core\Model\ModelInterface;
 use Yepr\Gen\Core\Emitter\XmlEmitter as Xml;
+use Yepr\Component\Pluggen\Administrator\Generator\Metamodel\ManifestConfigInterface;
+use Yepr\Component\Pluggen\Administrator\Generator\Metamodel\TypeRegistry;
 use Yepr\Component\Pluggen\Administrator\Generator\Model\PluginModel;
 use Yepr\Gen\Core\Output\FileCollection;
 
@@ -22,6 +24,19 @@ use Yepr\Gen\Core\Output\FileCollection;
  */
 final class ManifestGenerator implements GeneratorInterface
 {
+    /**
+     * Constructor.
+     *
+     * @param   ?TypeRegistry  $types  The registry, so a plugin type can add settings
+     *                                 of its own to <config>; omit it for the
+     *                                 plugin parameters only.
+     *
+     * @since   0.6.0
+     */
+    public function __construct(private readonly ?TypeRegistry $types = null)
+    {
+    }
+
     /**
      * Every plugin needs a manifest.
      *
@@ -97,8 +112,10 @@ final class ManifestGenerator implements GeneratorInterface
         $lines[] = "\t\t" . '<language tag="en-GB">language/en-GB/' . Xml::attr($model->extensionName()) . '.sys.ini</language>';
         $lines[] = "\t" . '</languages>';
 
-        if ($model->params !== []) {
-            $lines = array_merge($lines, $this->config($model));
+        $typeFields = $this->typeConfigFields($model);
+
+        if ($model->params !== [] || $typeFields !== []) {
+            $lines = array_merge($lines, $this->config($model, $typeFields));
         }
 
         $lines[] = '</extension>';
@@ -148,15 +165,36 @@ final class ManifestGenerator implements GeneratorInterface
     }
 
     /**
+     * The <config> fields the plugin type adds, if it is one that does.
+     *
+     * @param   PluginModel  $model  The plugin model.
+     *
+     * @return  string[]  The lines, relative to the fieldset.
+     *
+     * @since   0.6.0
+     */
+    private function typeConfigFields(PluginModel $model): array
+    {
+        if ($this->types === null || $model->typeId === '' || !$this->types->has($model->typeId)) {
+            return [];
+        }
+
+        $type = $this->types->get($model->typeId);
+
+        return $type instanceof ManifestConfigInterface ? $type->manifestConfigFields($model) : [];
+    }
+
+    /**
      * Render the <config> block holding the plugin's own parameters.
      *
-     * @param   PluginModel     $model  The plugin model.
+     * @param   PluginModel  $model       The plugin model.
+     * @param   string[]     $typeFields  The lines the plugin type adds, relative to the fieldset.
      *
      * @return  string[]  The lines of the config block.
      *
      * @since   0.1.0
      */
-    private function config(PluginModel $model): array
+    private function config(PluginModel $model, array $typeFields = []): array
     {
         $prefix = $model->languagePrefix();
         $lines  = [];
@@ -197,6 +235,10 @@ final class ManifestGenerator implements GeneratorInterface
             }
 
             $lines[] = "\t\t\t\t" . '</field>';
+        }
+
+        foreach ($typeFields as $line) {
+            $lines[] = $line === '' ? '' : "\t\t\t\t" . $line;
         }
 
         $lines[] = "\t\t\t" . '</fieldset>';

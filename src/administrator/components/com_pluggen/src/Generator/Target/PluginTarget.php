@@ -127,7 +127,7 @@ final class PluginTarget implements TargetInterface
             new PluginTypeGenerator($this->types),
             new ServiceProviderGenerator(),
             new LanguageGenerator($this->types),
-            new ManifestGenerator(),
+            new ManifestGenerator($this->types),
         ];
     }
 
