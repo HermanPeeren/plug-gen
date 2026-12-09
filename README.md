@@ -45,6 +45,18 @@ publication.) Configured almost entirely by class properties, so the model
 carries the table, the column-to-alias mapping, the taxonomies and whether the
 content has categories.
 
+**Fields**: custom field types. (Custom Plugins, part 5; link to follow on
+publication.) A fields plugin is wired by files: a layout in `tmpl/` registers
+a field type, a form in `params/` holds its settings, and `FieldsPlugin` builds
+the form field from the type's name with every setting as an attribute. So
+the model carries the field types (name, label, base class, form field, site
+output and parameters), and the generator writes a layout and a parameter form
+per type, repeats the parameters in the manifest as plugin-wide defaults, and
+writes the language key the type list asks for. A type named after an existing
+form field, such as `time`, needs no code at all and gets an empty class; code
+appears only for another form field, a form field of the plugin's own, or list
+and other types sharing one plugin.
+
 ---
 
 How the component is put together, how to work on it and how it is released:

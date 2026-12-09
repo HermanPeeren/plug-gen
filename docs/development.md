@@ -120,7 +120,7 @@ The last two hold every type at once. Each type's block is a single
 non-repeating `subform` field carrying `showon="plugin_type:<id>"`, so the
 browser shows the one belonging to the selected type and hides the rest. The
 alternative - a tab per type - is two tabs per plugin type, which is fine at
-three types and unreadable at twelve.
+four types and unreadable at twelve.
 
 A non-repeating subform posts its children as `config_finder[context]`, exactly
 the grouping `<fields name="config_finder">` produced before, so `ModelMapper`
@@ -161,9 +161,10 @@ Smart Search matches in `pluginDisable()`, and the type's own validation
 required it to equal the element apart from capitals - so it could never be
 anything but the class name, and it is now derived rather than asked for.
 
-Note that the fixtures cannot show any of this: every one of them is called
-`Recipes`, one word, where the three forms differ only in capitals.
-`ModelFormatTest` carries the multi-word cases.
+Note that most fixtures cannot show any of this: they are called `Recipes` or
+`Time`, one word, where the three forms differ only in capitals.
+`fields-recipe-extras` is the exception (`RecipeExtras`, `recipeextras`), and
+`ModelFormatTest` carries the rest of the multi-word cases.
 
 ### Field descriptions
 
@@ -274,6 +275,45 @@ templates/*.tpl       the files this type generates
 Nothing else has to change: `TypeRegistry` discovers it, its group stops being
 greyed out in the dropdown, the edit form picks up the fieldset, and the pipeline
 asks the definition which generators to run.
+
+Four bundles ship: `Task`, `Workflow`, `Finder` and `Fields`. A new one wants a
+fixture model in `tests/Fixtures/models/` with its golden output (run
+`php tools/generate-fixture.php <name>`), a `<Type>TypeTest`, and, when its
+form has repeatable subforms, a case in `TypeFormRoundTripTest`.
+
+A type that has settings of its own for the manifest's `<config>` also
+implements `Generator/Metamodel/ManifestConfigInterface`. The fields type is the
+one that does: core declares every field parameter twice, per field in
+`params/<type>.xml` and once more in the manifest as the plugin-wide default an
+empty field setting falls back to, so its field parameters are written into
+`<config>` beside the ones from the Plugin Parameters tab.
+
+### The fields type
+
+A fields plugin is wired by files rather than code: `FieldsPlugin` registers a
+field type for every `tmpl/<type>.php`, loads `params/<type>.xml` into the
+field's edit form, and builds the form field from a `<field>` node whose `type`
+is the field type's name and whose attributes are the plugin's parameters
+merged with the field's own. A field type named after an existing form field
+(`time`, `color`) therefore gets an empty plugin class; `fields-time` is that
+case. Code is generated only where the convention runs out:
+
+- another form field than the type's name: `onCustomFieldsPrepareDom()` sets
+  `type` on the node, as core's media plugin does with `accessiblemedia`;
+- a form field of the plugin's own (`own`): a skeleton `src/Field/<Type>Field.php`
+  and `addfieldprefix` on the node. Refused for the name of a core form field,
+  because `Form` puts the prefix in front of Joomla's own namespace for the rest
+  of the request and the plugin's class would replace Joomla's everywhere;
+- list types and other types in one plugin: one class cannot have two parents,
+  so it extends `FieldsListPlugin` and sends the other types to
+  `FieldsPlugin::onCustomFieldsPrepareDom()` directly, past the options and
+  `validate="options"` the list base adds. `fields-recipe-extras` covers this
+  and the two cases above.
+
+The language key a type is listed under is the one
+`FieldsPlugin::onCustomFieldsGetTypes()` asks for: `PLG_FIELDS_<ELEMENT>_LABEL`
+when the type is named like the plugin, `PLG_FIELDS_<ELEMENT>_<TYPE>_LABEL`
+otherwise.
 
 ## Development
 
