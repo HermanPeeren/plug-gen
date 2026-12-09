@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Parameters of the rating field type. -->
+<form>
+	<fields name="fieldparams">
+		<fieldset name="fieldparams">
+			<field
+				name="stars"
+				type="number"
+				label="PLG_FIELDS_RECIPEEXTRAS_PARAMS_STARS_LABEL"
+				filter="integer"
+			/>
+
+			<field
+				name="allow_half"
+				type="radio"
+				label="PLG_FIELDS_RECIPEEXTRAS_PARAMS_ALLOW_HALF_LABEL"
+				>
+				<option value="">COM_FIELDS_FIELD_USE_GLOBAL</option>
+				<option value="0">JNO</option>
+				<option value="1">JYES</option>
+			</field>
+		</fieldset>
+	</fields>
+</form>

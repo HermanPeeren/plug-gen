@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+	The type-specific part of the form for fields plugins.
+
+	Built like the task plugin's: a repeatable list of field types where the
+	task plugin has routines, each with a repeatable list of parameters of its
+	own. See Types/Task/form.xml for why each block is one subform carrying
+	showon="plugin_type:fields", and why nothing here is required="true".
+
+	Field names map onto type.config.<name> in the model.
+-->
+<form>
+	<field
+		name="config_fields"
+		type="subform"
+		label="COM_PLUGGEN_TYPE_FIELDS_FIELDSET"
+		showon="plugin_type:fields"
+		>
+		<form>
+			<field
+				name="fieldTypes"
+				type="subform"
+				label="COM_PLUGGEN_FIELDS_FIELD_TYPES_LABEL"
+				description="COM_PLUGGEN_FIELDS_FIELD_TYPES_DESC"
+				multiple="true"
+				layout="joomla.form.field.subform.repeatable"
+				>
+				<form>
+					<field
+						name="name"
+						type="text"
+						label="COM_PLUGGEN_FIELDS_FIELD_TYPE_NAME_LABEL"
+						description="COM_PLUGGEN_FIELDS_FIELD_TYPE_NAME_DESC"
+						hint="time"
+						/>
+
+					<field
+						name="label"
+						type="text"
+						label="COM_PLUGGEN_FIELDS_FIELD_TYPE_LABEL_LABEL"
+						description="COM_PLUGGEN_FIELDS_FIELD_TYPE_LABEL_DESC"
+						hint="Time"
+						/>
+
+					<field
+						name="base"
+						type="list"
+						label="COM_PLUGGEN_FIELDS_FIELD_TYPE_BASE_LABEL"
+						description="COM_PLUGGEN_FIELDS_FIELD_TYPE_BASE_DESC"
+						default="FieldsPlugin"
+						>
+						<option value="FieldsPlugin">FieldsPlugin</option>
+						<option value="FieldsListPlugin">FieldsListPlugin</option>
+					</field>
+
+					<field
+						name="formField"
+						type="text"
+						label="COM_PLUGGEN_FIELDS_FIELD_TYPE_FORMFIELD_LABEL"
+						description="COM_PLUGGEN_FIELDS_FIELD_TYPE_FORMFIELD_DESC"
+						/>
+
+					<field
+						name="code"
+						type="textarea"
+						label="COM_PLUGGEN_FIELDS_FIELD_TYPE_CODE_LABEL"
+						description="COM_PLUGGEN_FIELDS_FIELD_TYPE_CODE_DESC"
+						rows="4"
+						class="code"
+						/>
+
+					<field
+						name="inputCode"
+						type="textarea"
+						label="COM_PLUGGEN_FIELDS_FIELD_TYPE_INPUTCODE_LABEL"
+						description="COM_PLUGGEN_FIELDS_FIELD_TYPE_INPUTCODE_DESC"
+						rows="4"
+						class="code"
+						showon="formField:own"
+						/>
+
+					<field
+						name="params"
+						type="subform"
+						label="COM_PLUGGEN_FIELDS_FIELD_TYPE_PARAMS_LABEL"
+						description="COM_PLUGGEN_FIELDS_FIELD_TYPE_PARAMS_DESC"
+						multiple="true"
+						layout="joomla.form.field.subform.repeatable-table"
+						>
+						<form>
+							<field
+								name="name"
+								type="text"
+								label="COM_PLUGGEN_FIELDS_FIELD_PARAM_NAME_LABEL"
+								hint="step"
+								/>
+							<field
+								name="type"
+								type="text"
+								label="COM_PLUGGEN_FIELDS_FIELD_PARAM_TYPE_LABEL"
+								default="text"
+								/>
+							<field
+								name="label"
+								type="text"
+								label="COM_PLUGGEN_FIELDS_FIELD_PARAM_LABEL_LABEL"
+								/>
+							<field
+								name="default"
+								type="text"
+								label="COM_PLUGGEN_FIELDS_FIELD_PARAM_DEFAULT_LABEL"
+								/>
+							<field
+								name="options"
+								type="textarea"
+								label="COM_PLUGGEN_FIELDS_FIELD_PARAM_OPTIONS_LABEL"
+								hint="value=Label"
+								rows="2"
+								/>
+						</form>
+					</field>
+				</form>
+			</field>
+		</form>
+	</field>
+
+	<!--
+		Plugin-wide open spots. A field type's output and input are not here:
+		they belong to the field type, so they are fields of the field type above.
+	-->
+	<field
+		name="slots_fields"
+		type="subform"
+		label="COM_PLUGGEN_TYPE_FIELDS_SLOTS"
+		showon="plugin_type:fields"
+		>
+		<form>
+			<field
+				name="fields_class_members"
+				type="textarea"
+				label="COM_PLUGGEN_FIELDS_SLOT_CLASS_MEMBERS_LABEL"
+				description="COM_PLUGGEN_FIELDS_SLOT_CLASS_MEMBERS_DESC"
+				rows="6"
+				class="code"
+				/>
+		</form>
+	</field>
+</form>

@@ -6,8 +6,10 @@ namespace Yepr\Component\Pluggen\Tests\Unit;
 
 use Yepr\Component\Pluggen\Administrator\Generator\Metamodel\TypeRegistry;
 use Yepr\Component\Pluggen\Administrator\Generator\Model\PluginModel;
+use Yepr\Component\Pluggen\Administrator\Generator\Target\PluginTarget;
 use Yepr\Component\Pluggen\Administrator\Service\ModelMapper;
 use Yepr\Component\Pluggen\Tests\TestCase;
+use Yepr\Gen\Core\Pipeline;
 
 /**
  * A blueprint must come back from the edit form the way it went in.
@@ -74,16 +76,61 @@ final class TypeFormRoundTripTest extends TestCase
         $this->assertSame([], $problems);
     }
 
+    /** A field type keeps every field it has, its parameter rows included. */
+    public function testTheFieldTypeKeepsAllItsFieldsInTheMergedForm(): void
+    {
+        $type = $this->routineFields('config_fields', 'fieldTypes');
+
+        $this->assertSame(['name', 'label', 'base', 'formField', 'code', 'inputCode', 'params'], array_keys($type));
+        $this->assertSame(['name', 'type', 'label', 'default', 'options'], $type['params']);
+    }
+
+    public function testAFieldsBlueprintSurvivesTheFormRoundTrip(): void
+    {
+        $mapper = new ModelMapper(TypeRegistry::default());
+
+        foreach (['fields-time', 'fields-recipe-extras'] as $name) {
+            $stored = $this->fixture($name);
+            $form   = $this->post($mapper->toForm($stored), 'config_fields', 'fieldTypes');
+            $model  = $mapper->toModel($form);
+
+            $types    = array_values($model['type']['config']['fieldTypes']);
+            $expected = $stored['type']['config']['fieldTypes'];
+
+            $this->assertCount(\count($expected), $types, $name);
+
+            foreach ($expected as $i => $type) {
+                foreach (['name', 'label', 'base', 'formField', 'code'] as $key) {
+                    $this->assertSame($type[$key], $types[$i][$key], $name . ': ' . $key);
+                }
+
+                $this->assertSame(
+                    array_values($type['params']),
+                    array_values($types[$i]['params']),
+                    $name . ': params'
+                );
+            }
+
+            // The generated plugin is the same as from the stored model.
+            $this->assertSame([], TypeRegistry::default()->get('fields')->validate(PluginModel::fromArray($model)), $name);
+            $this->assertSame(
+                (new Pipeline())->run(PluginModel::fromArray($stored), PluginTarget::default())->all(),
+                (new Pipeline())->run(PluginModel::fromArray($model), PluginTarget::default())->all(),
+                $name
+            );
+        }
+    }
+
     /**
      * What the browser posts for a form filled with this data: only the routine
      * fields the merged form renders, under the keys a repeatable subform uses.
      */
-    private function post(array $form): array
+    private function post(array $form, string $config = 'config_task', string $list = 'routines'): array
     {
-        $fields = $this->routineFields();
+        $fields = $this->routineFields($config, $list);
         $rows   = [];
 
-        foreach (array_values($form['config_task']['routines']) as $i => $routine) {
+        foreach (array_values($form[$config][$list]) as $i => $routine) {
             $row = array_intersect_key($routine, $fields);
 
             if (isset($row['params'])) {
@@ -96,10 +143,10 @@ final class TypeFormRoundTripTest extends TestCase
                 $row['params'] = $params;
             }
 
-            $rows['routines' . $i] = $row;
+            $rows[$list . $i] = $row;
         }
 
-        $form['config_task']['routines'] = $rows;
+        $form[$config][$list] = $rows;
 
         return $form;
     }
@@ -110,21 +157,21 @@ final class TypeFormRoundTripTest extends TestCase
      *
      * @return  array<string, string|string[]>
      */
-    private function routineFields(): array
+    private function routineFields(string $configName = 'config_task', string $list = 'routines'): array
     {
         $config = null;
 
         foreach (TypeRegistry::default()->formFields() as $field) {
-            if ((string) $field['name'] === 'config_task') {
+            if ((string) $field['name'] === $configName) {
                 $config = $field;
             }
         }
 
-        $this->assertNotNull($config, 'The task type hands no config_task field to the form.');
+        $this->assertNotNull($config, 'The type hands no ' . $configName . ' field to the form.');
 
         $fields = [];
 
-        foreach ($config->xpath('form/field[@name="routines"]/form/field') ?: [] as $field) {
+        foreach ($config->xpath('form/field[@name="' . $list . '"]/form/field') ?: [] as $field) {
             $name          = (string) $field['name'];
             $fields[$name] = $name;
         }
@@ -132,17 +179,17 @@ final class TypeFormRoundTripTest extends TestCase
         if (isset($fields['params'])) {
             $fields['params'] = array_map(
                 'strval',
-                $config->xpath('form/field[@name="routines"]/form/field[@name="params"]/form/field/@name') ?: []
+                $config->xpath('form/field[@name="' . $list . '"]/form/field[@name="params"]/form/field/@name') ?: []
             );
         }
 
         return $fields;
     }
 
-    private function fixture(): array
+    private function fixture(string $name = 'task-recipes'): array
     {
         return json_decode(
-            (string) file_get_contents(\PLUGGEN_TEST_ROOT . '/Fixtures/models/task-recipes.json'),
+            (string) file_get_contents(\PLUGGEN_TEST_ROOT . '/Fixtures/models/' . $name . '.json'),
             true,
             512,
             JSON_THROW_ON_ERROR

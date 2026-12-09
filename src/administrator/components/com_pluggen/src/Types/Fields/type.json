@@ -1,0 +1,11 @@
+{
+	"id": "fields",
+	"group": "fields",
+	"label": "Fields (custom field types)",
+	"description": "Field types for custom fields (com_fields): what an editor fills in, and how the value is shown on the site.",
+	"targets": ["joomla-5.0", "joomla-6.0"],
+	"requiredServices": ["application"],
+	"slots": {
+		"fields.class.members": "Extra properties or helper methods on the plugin class"
+	}
+}

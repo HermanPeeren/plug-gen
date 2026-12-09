@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Parameters of the difficulty field type. -->
+<form>
+	<fields name="fieldparams">
+		<fieldset name="fieldparams">
+			<field
+				name="layout"
+				type="list"
+				label="PLG_FIELDS_RECIPEEXTRAS_PARAMS_LAYOUT_LABEL"
+				>
+				<option value="">COM_FIELDS_FIELD_USE_GLOBAL</option>
+				<option value="joomla.form.field.radio.buttons">PLG_FIELDS_RECIPEEXTRAS_PARAMS_LAYOUT_OPTION_JOOMLA_FORM_FIELD_RADIO_BUTTONS</option>
+				<option value="joomla.form.field.radio.switcher">PLG_FIELDS_RECIPEEXTRAS_PARAMS_LAYOUT_OPTION_JOOMLA_FORM_FIELD_RADIO_SWITCHER</option>
+			</field>
+
+			<field
+				name="options"
+				type="subform"
+				label="PLG_FIELDS_RECIPEEXTRAS_PARAMS_OPTIONS_LABEL"
+				layout="joomla.form.field.subform.repeatable-table"
+				icon="list"
+				multiple="true"
+				>
+				<form>
+					<field
+						name="name"
+						type="text"
+						label="PLG_FIELDS_RECIPEEXTRAS_PARAMS_OPTIONS_NAME_LABEL"
+					/>
+
+					<field
+						name="value"
+						type="text"
+						label="PLG_FIELDS_RECIPEEXTRAS_PARAMS_OPTIONS_VALUE_LABEL"
+					/>
+				</form>
+			</field>
+		</fieldset>
+	</fields>
+</form>

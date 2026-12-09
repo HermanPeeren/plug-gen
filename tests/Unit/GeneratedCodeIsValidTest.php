@@ -20,11 +20,39 @@ final class GeneratedCodeIsValidTest extends TestCase
     public function testEveryGeneratedFileIsSyntacticallyValid(): void
     {
         $files   = $this->generate();
+        $checked = $this->check($files, 'finder-recipes');
+
+        $this->assertTrue($checked >= 5, 'Expected to check at least five generated files.');
+    }
+
+    /**
+     * Every fixture, not only the one above: each plugin type has templates of
+     * its own, and a typo in one of them parses nowhere else.
+     */
+    public function testEveryFixtureGeneratesValidFiles(): void
+    {
+        $checked = 0;
+
+        foreach (glob(PLUGGEN_TEST_ROOT . '/Fixtures/models/*.json') ?: [] as $file) {
+            $model    = PluginModel::fromJson((string) file_get_contents($file));
+            $checked += $this->check((new Pipeline())->run($model, PluginTarget::default()), basename($file, '.json'));
+        }
+
+        $this->assertTrue($checked >= 20, 'Expected to check the files of every fixture.');
+    }
+
+    /**
+     * Check the PHP, XML and ini files of one generated set.
+     *
+     * @return int The number of files checked.
+     */
+    private function check(iterable $files, string $fixture): int
+    {
         $checked = 0;
 
         foreach ($files as $path => $contents) {
             if (str_ends_with($path, '.php')) {
-                $this->assertSame('', $this->phpSyntaxError($contents), 'PHP syntax error in ' . $path);
+                $this->assertSame('', $this->phpSyntaxError($contents), 'PHP syntax error in ' . $fixture . '/' . $path);
                 $checked++;
             }
 
@@ -34,20 +62,20 @@ final class GeneratedCodeIsValidTest extends TestCase
                 libxml_clear_errors();
                 libxml_use_internal_errors($previous);
 
-                $this->assertTrue($xml !== false, 'Malformed XML in ' . $path);
+                $this->assertTrue($xml !== false, 'Malformed XML in ' . $fixture . '/' . $path);
                 $checked++;
             }
 
             if (str_ends_with($path, '.ini')) {
                 $parsed = @parse_ini_string($contents, false, INI_SCANNER_RAW);
 
-                $this->assertTrue(\is_array($parsed), 'Unparsable language file: ' . $path);
-                $this->assertNotEmpty($parsed, 'Empty language file: ' . $path);
+                $this->assertTrue(\is_array($parsed), 'Unparsable language file: ' . $fixture . '/' . $path);
+                $this->assertNotEmpty($parsed, 'Empty language file: ' . $fixture . '/' . $path);
                 $checked++;
             }
         }
 
-        $this->assertTrue($checked >= 5, 'Expected to check at least five generated files.');
+        return $checked;
     }
 
     /** Generation must be pure: the same model twice gives the same bytes. */

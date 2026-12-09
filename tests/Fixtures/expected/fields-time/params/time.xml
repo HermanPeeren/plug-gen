@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Parameters of the time field type. -->
+<form>
+	<fields name="fieldparams">
+		<fieldset name="fieldparams">
+			<field
+				name="min"
+				type="text"
+				label="PLG_FIELDS_TIME_PARAMS_MIN_LABEL"
+			/>
+
+			<field
+				name="max"
+				type="text"
+				label="PLG_FIELDS_TIME_PARAMS_MAX_LABEL"
+			/>
+
+			<field
+				name="step"
+				type="number"
+				label="PLG_FIELDS_TIME_PARAMS_STEP_LABEL"
+				filter="integer"
+			/>
+		</fieldset>
+	</fields>
+</form>

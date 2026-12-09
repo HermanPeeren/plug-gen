@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<extension type="plugin" group="fields" method="upgrade">
+	<name>plg_fields_time</name>
+	<author>Herman Peeren</author>
+	<authorEmail>herman@yepr.nl</authorEmail>
+	<authorUrl>https://yepr.nl</authorUrl>
+	<copyright>(C) 2026 Acme</copyright>
+	<license>GNU General Public License version 2 or later; see LICENSE.txt</license>
+	<version>1.0.0</version>
+	<description>PLG_FIELDS_TIME_XML_DESCRIPTION</description>
+	<namespace path="src">Acme\Plugin\Fields\Time</namespace>
+	<files>
+		<folder>params</folder>
+		<folder plugin="time">services</folder>
+		<folder>src</folder>
+		<folder>tmpl</folder>
+	</files>
+	<languages>
+		<language tag="en-GB">language/en-GB/plg_fields_time.ini</language>
+		<language tag="en-GB">language/en-GB/plg_fields_time.sys.ini</language>
+	</languages>
+	<config>
+		<fields name="params">
+			<fieldset name="basic">
+				<field
+					name="min"
+					type="text"
+					label="PLG_FIELDS_TIME_PARAMS_MIN_LABEL"
+				/>
+
+				<field
+					name="max"
+					type="text"
+					label="PLG_FIELDS_TIME_PARAMS_MAX_LABEL"
+				/>
+
+				<field
+					name="step"
+					type="number"
+					label="PLG_FIELDS_TIME_PARAMS_STEP_LABEL"
+					default="60"
+					filter="integer"
+				/>
+			</fieldset>
+		</fields>
+	</config>
+</extension>

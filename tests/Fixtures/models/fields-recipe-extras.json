@@ -1,0 +1,74 @@
+{
+	"modelVersion": "1.1",
+	"target": "joomla-6.0",
+	"plugin": {
+		"group": "fields",
+		"name": "Recipe Extras",
+		"orgNamespace": "Acme",
+		"version": "1.0.0",
+		"description": "Field types for recipes: a difficulty to choose from a list and a star rating with a form field of its own.",
+		"copyright": "(C) 2026 Acme",
+		"author": {
+			"name": "Herman Peeren",
+			"email": "herman@yepr.nl",
+			"url": "https://yepr.nl"
+		},
+		"autoloadLanguage": true,
+		"services": {
+			"application": true
+		},
+		"params": []
+	},
+	"type": {
+		"id": "fields",
+		"config": {
+			"fieldTypes": [
+				{
+					"name": "difficulty",
+					"label": "Difficulty",
+					"base": "FieldsListPlugin",
+					"formField": "radio",
+					"code": "",
+					"params": [
+						{
+							"name": "layout",
+							"type": "list",
+							"label": "Buttons or switcher",
+							"default": "joomla.form.field.radio.buttons",
+							"options": "joomla.form.field.radio.buttons=Buttons\njoomla.form.field.radio.switcher=Switcher"
+						}
+					]
+				},
+				{
+					"name": "rating",
+					"label": "Star \"rating\"",
+					"base": "FieldsPlugin",
+					"formField": "own",
+					"code": "$stars = max(0, min(5, (int) $value));\n\necho '<span class=\"recipe-rating\" aria-label=\"' . $stars . ' / 5\">'\n    . str_repeat('&#9733;', $stars) . str_repeat('&#9734;', 5 - $stars)\n    . '</span>';",
+					"inputCode": "",
+					"params": [
+						{
+							"name": "stars",
+							"type": "number",
+							"label": "Number of stars",
+							"default": "5"
+						},
+						{
+							"name": "allow_half",
+							"type": "radio",
+							"label": "Allow half stars",
+							"default": "0",
+							"options": "0=JNO\n1=JYES"
+						}
+					]
+				}
+			]
+		}
+	},
+	"slots": {
+		"fields.class.members": {
+			"language": "php",
+			"code": "/**\n * The most stars a rating can show.\n *\n * @var integer\n */\npublic const MAX_STARS = 5;"
+		}
+	}
+}

@@ -1,0 +1,55 @@
+{
+	"modelVersion": "1.1",
+	"target": "joomla-6.0",
+	"plugin": {
+		"group": "fields",
+		"name": "Time",
+		"orgNamespace": "Acme",
+		"version": "1.0.0",
+		"description": "Adds a time field type to custom fields, using Joomla's own time form field.",
+		"copyright": "(C) 2026 Acme",
+		"author": {
+			"name": "Herman Peeren",
+			"email": "herman@yepr.nl",
+			"url": "https://yepr.nl"
+		},
+		"autoloadLanguage": true,
+		"services": {
+			"application": true
+		},
+		"params": []
+	},
+	"type": {
+		"id": "fields",
+		"config": {
+			"fieldTypes": [
+				{
+					"name": "time",
+					"label": "Time",
+					"base": "FieldsPlugin",
+					"formField": "",
+					"code": "",
+					"params": [
+						{
+							"name": "min",
+							"type": "text",
+							"label": "Earliest time"
+						},
+						{
+							"name": "max",
+							"type": "text",
+							"label": "Latest time"
+						},
+						{
+							"name": "step",
+							"type": "number",
+							"label": "Step (seconds)",
+							"default": "60"
+						}
+					]
+				}
+			]
+		}
+	},
+	"slots": {}
+}

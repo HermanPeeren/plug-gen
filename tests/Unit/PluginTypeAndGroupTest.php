@@ -74,6 +74,7 @@ final class PluginTypeAndGroupTest extends TestCase
             );
         }
 
+        $this->assertNotEmpty($availability['fields'], 'Fields should be selectable.');
         $this->assertNotEmpty($availability['finder'], 'Finder should be selectable.');
         $this->assertNotEmpty($availability['task'], 'Task should be selectable.');
         $this->assertNotEmpty($availability['workflow'], 'Workflow should be selectable.');
@@ -89,7 +90,7 @@ final class PluginTypeAndGroupTest extends TestCase
     {
         $selectable = array_keys(array_filter(TypeRegistry::default()->availability()));
 
-        $this->assertSame(['finder', 'task', 'workflow'], $selectable);
+        $this->assertSame(['fields', 'finder', 'task', 'workflow'], $selectable);
     }
 
     public function testGroupListAndValidatorAgree(): void
