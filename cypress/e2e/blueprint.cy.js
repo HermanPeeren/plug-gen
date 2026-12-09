@@ -43,7 +43,7 @@ describe('Plug-gen blueprint editing', () => {
 
     cy.get('#jform_plugin_type option').should('have.length.greaterThan', 20);
 
-    ['finder', 'task', 'workflow'].forEach((group) => {
+    ['fields', 'finder', 'task', 'workflow'].forEach((group) => {
       cy.get(`#jform_plugin_type option[value="${group}"]`).should('not.be.disabled');
     });
 
@@ -227,6 +227,49 @@ describe('Plug-gen blueprint editing', () => {
     routineField('description').should('have.value', 'Reports the flight windows.');
     paramField('name').should('have.value', 'window_hours');
     paramField('default').should('have.value', '2');
+  });
+
+  // The fields type is built like the task type: a repeatable field type with
+  // a repeatable parameter table inside it, and the same names (name, label,
+  // params) that once went missing from a task routine.
+  it('keeps a field type with its parameters through two saves', () => {
+    const fieldType = 'jform[config_fields][fieldTypes]';
+    const typeField = (name) => cy.get(`[name^="${fieldType}"][name$="[${name}]"]:not([name*="[params]"])`).first();
+    const paramField = (name) => cy.get(`[name^="${fieldType}"][name*="[params]"][name$="[${name}]"]`).first();
+
+    cy.visit(NEW_BLUEPRINT);
+
+    cy.get('#jform_name').clear().type(`${MARKER}Time`);
+    cy.get('#jform_plugin_type').select('fields');
+    cy.get('#jform_org_namespace').clear().type('Acme');
+
+    openTab('Type Settings');
+    cy.get('#jform_config_fields__fieldTypes-lbl').should('be.visible');
+    cy.get(`joomla-field-subform[name="${fieldType}"] .group-add`).first().click();
+
+    typeField('name').clear().type('time');
+    typeField('label').clear().type('Time');
+
+    // The input of an own form field is only asked for when there is one.
+    typeField('inputCode').should('not.be.visible');
+
+    cy.get(`joomla-field-subform[name^="${fieldType}"][name$="[params]"] .group-add`).first().click();
+    paramField('name').clear().type('step');
+    paramField('type').clear().type('number');
+    paramField('label').clear().type('Step (seconds)');
+    paramField('default').clear().type('60');
+
+    cy.get('joomla-toolbar-button[task="blueprint.apply"] button').click();
+    cy.get('#system-message-container').should('contain', 'saved');
+
+    cy.get('joomla-toolbar-button[task="blueprint.apply"] button').click();
+    cy.get('#system-message-container').should('contain', 'saved');
+
+    openTab('Type Settings');
+    typeField('name').should('have.value', 'time');
+    typeField('label').should('have.value', 'Time');
+    paramField('name').should('have.value', 'step');
+    paramField('default').should('have.value', '60');
   });
 
   // The list view links to Generate with a GET request, while the edit toolbar
