@@ -19,6 +19,7 @@
 		<downloads>
 			<downloadurl type="full" format="zip">https://github.com/HermanPeeren/plug-gen/releases/download/v0.6.0/com_pluggen-0.6.0.zip</downloadurl>
 		</downloads>
+		<sha512>6515eb564391a84c335f46a6562567bad5ea9ca3169207ef04f867907e9b540fa0c0b06c41e4e6a2a9137f4eb1e56b464a093c00015351ff7fc4b147cec96e3a</sha512>
 		<tags>
 			<tag>stable</tag>
 		</tags>
