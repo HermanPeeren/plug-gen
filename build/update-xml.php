@@ -52,7 +52,7 @@ $download = \sprintf('%s/releases/download/v%s/com_pluggen-%s.zip', $repo, $vers
 // the version moves on, because it belongs to the previous archive.
 $sha512 = null;
 
-if (\in_array('--checksum', $argv, true)) {
+if (\in_array('--checksum', $_SERVER['argv'] ?? [], true)) {
     $archive = $root . '/build/' . basename($download);
 
     if (!is_file($archive)) {
